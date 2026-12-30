@@ -1,9 +1,11 @@
+import Constants from 'expo-constants';
 import MapView, { Circle, Marker } from 'react-native-maps';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { theme } from '@/core/theme';
 
 import type { GeoFix, SchoolLocation } from '../types/attendance';
+import { AttendanceMapFallback } from './AttendanceMapFallback';
 
 type AttendanceMapProps = {
   school: SchoolLocation;
@@ -11,6 +13,16 @@ type AttendanceMapProps = {
 };
 
 export function AttendanceMap({ school, userLocation }: AttendanceMapProps) {
+  if (Platform.OS === 'android' && Constants.executionEnvironment === 'storeClient') {
+    return (
+      <AttendanceMapFallback
+        school={school}
+        userLocation={userLocation}
+        note="Peta dinonaktifkan di Expo Go. Gunakan development build untuk peta interaktif."
+      />
+    );
+  }
+
   const schoolCoordinate = {
     latitude: school.latitude,
     longitude: school.longitude,
