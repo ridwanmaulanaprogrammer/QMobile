@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useSchoolLocation } from '@/features/attendance/hooks/useSchoolLocation';
+import { formatScheduleTime } from '@/features/attendance/utils/schedule';
 import { AppText } from '@/shared/components/AppText';
 
 import { homePalette } from '../homePalette';
@@ -15,6 +17,7 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', {
 
 export function AttendanceCard() {
   const router = useRouter();
+  const { data: school } = useSchoolLocation();
 
   return (
     <View style={styles.card}>
@@ -39,7 +42,7 @@ export function AttendanceCard() {
       <View style={styles.footer}>
         <View>
           <AppText style={styles.scheduleLabel}>Jadwal masuk</AppText>
-          <AppText style={styles.scheduleTime}>07.00 WIB</AppText>
+          <AppText style={styles.scheduleTime}>{formatScheduleTime(school?.checkInTime)}</AppText>
         </View>
         <Pressable
           accessibilityRole="button"

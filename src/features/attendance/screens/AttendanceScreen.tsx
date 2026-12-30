@@ -15,6 +15,7 @@ import { AttendanceGuideCard } from '../components/AttendanceGuideCard';
 import { AttendanceLocationCard } from '../components/AttendanceLocationCard';
 import { AttendanceStatusCard } from '../components/AttendanceStatusCard';
 import { useAttendanceLocation } from '../hooks/useAttendanceLocation';
+import { useSchoolLocation } from '../hooks/useSchoolLocation';
 import type { SchoolLocation, TodayAttendance } from '../types/attendance';
 import { getDistanceMeters } from '../utils/distance';
 
@@ -82,7 +83,8 @@ export function AttendanceScreen() {
   const { location, locationError, isLocating, detectLocation } = useAttendanceLocation();
 
   const [now, setNow] = useState(() => new Date());
-  const [school, setSchool] = useState<SchoolLocation>(DEFAULT_SCHOOL);
+  const { data: schoolLocation } = useSchoolLocation();
+  const school = schoolLocation ?? DEFAULT_SCHOOL;
   const [attendance, setAttendance] = useState<TodayAttendance>({
     checkInTime: null,
     checkOutTime: null,
@@ -105,17 +107,6 @@ export function AttendanceScreen() {
     }
 
     let cancelled = false;
-
-    attendanceApi
-      .getSchoolLocation(token)
-      .then((result) => {
-        if (!cancelled && result) {
-          setSchool(result);
-        }
-      })
-      .catch((error: unknown) => {
-        logger.warn('Failed to load school location', error);
-      });
 
     attendanceApi
       .getTodayAttendance(token, toDateString(new Date()), session?.user.nis ?? undefined)
